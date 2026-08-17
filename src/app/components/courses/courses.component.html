@@ -1,0 +1,229 @@
+<section id="courses" class="courses-section" aria-labelledby="courses-heading">
+  <div class="section-container">
+    
+    <!-- Property Controls Toolbar (Designer custom controls) -->
+    <div class="property-controls-panel" role="region" aria-label="Design Customization Controls">
+      <div class="controls-header">
+        <span class="controls-label">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+            <path d="M10 3.75a2 2 0 10-4 0 2 2 0 004 0zM17.25 4.5a.75.75 0 000-1.5h-5.5a.75.75 0 000 1.5h5.5zM5 3.75a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 3.75zM4.25 10a.75.75 0 000-1.5h-1.5a.75.75 0 000 1.5h1.5zM10 10.75a2 2 0 10-4 0 2 2 0 004 0zM17.25 10.75a.75.75 0 000-1.5h-5.5a.75.75 0 000 1.5h5.5zM10 16.25a2 2 0 10-4 0 2 2 0 004 0zM17.25 17a.75.75 0 000-1.5h-5.5a.75.75 0 000 1.5h5.5zM4.25 16.25a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5a.75.75 0 01.75.75z" />
+          </svg>
+          Designer Property Controls:
+        </span>
+      </div>
+
+      <div class="controls-group">
+        <!-- Control 1: Accent Color -->
+        <div class="control-item">
+          <label for="accent-color-select" class="control-title">1. Accent Color:</label>
+          <div class="color-swatches" id="accent-color-select">
+            <button 
+              *ngFor="let preset of colorPresets"
+              type="button"
+              class="swatch-btn"
+              [style.background-color]="preset.value"
+              [class.active]="themeConfig.accentColor === preset.value"
+              [attr.aria-label]="preset.label + ' color'"
+              (click)="setAccentColor(preset.value)"
+              [title]="preset.label">
+            </button>
+          </div>
+        </div>
+
+        <!-- Control 2: Card Border Radius -->
+        <div class="control-item">
+          <label for="radius-slider" class="control-title">2. Card Radius ({{ themeConfig.cardBorderRadius }}px):</label>
+          <div class="radius-buttons" id="radius-slider">
+            <button 
+              *ngFor="let r of radiusOptions"
+              type="button"
+              class="radius-chip-btn"
+              [class.active]="themeConfig.cardBorderRadius === r"
+              (click)="setCardRadius(r)"
+              [attr.aria-label]="r + ' pixels border radius'">
+              {{ r }}px
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="section-intro">
+      <div class="section-title-wrap">
+        <h2 id="courses-heading" class="section-title">Explore Cohorts &amp; Courses</h2>
+        <p class="section-desc">
+          High-leverage programs taught through hands-on projects and direct feedback.
+        </p>
+      </div>
+
+      <!-- Live API Status Indicator -->
+      <div class="api-meta-badge" *ngIf="courseStatus === 'success'">
+        <span class="status-indicator-dot"></span>
+        <span class="api-meta-text">
+          {{ courses.length }} courses loaded &bull; 
+          <span *ngIf="countryStatus === 'success'">Pricing: <strong>{{ countryCode }}</strong></span>
+          <span *ngIf="countryStatus === 'error'" class="text-amber">Location unavailable</span>
+          <span *ngIf="countryStatus === 'loading'">Detecting location...</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Search & Sort Controls Toolbar -->
+    <div class="filter-toolbar" *ngIf="courseStatus === 'success' && courses.length > 0">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+        </svg>
+        <input 
+          type="text" 
+          class="search-input" 
+          placeholder="Search by course name or topic..."
+          [(ngModel)]="searchTerm"
+          aria-label="Search courses by keyword" />
+        <button 
+          *ngIf="searchTerm" 
+          type="button" 
+          class="clear-search-btn" 
+          (click)="searchTerm = ''"
+          aria-label="Clear search query">
+          &times;
+        </button>
+      </div>
+
+      <div class="filter-dropdowns">
+        <!-- Category Filter -->
+        <div class="select-wrapper">
+          <label for="category-filter" class="sr-only">Filter by category</label>
+          <select 
+            id="category-filter" 
+            class="filter-select" 
+            [(ngModel)]="selectedCategory">
+            <option value="all">All Categories ({{ courses.length }})</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+          </select>
+        </div>
+
+        <!-- Sort Option -->
+        <div class="select-wrapper">
+          <label for="sort-select" class="sr-only">Sort courses</label>
+          <select 
+            id="sort-select" 
+            class="filter-select" 
+            [(ngModel)]="sortBy">
+            <option value="default">Sort: Default</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Alphabetical (A-Z)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partial Failure Alert: Courses Succeeded, but Country Code Failed -->
+    <div 
+      *ngIf="courseStatus === 'success' && countryStatus === 'error'" 
+      class="partial-alert" 
+      role="alert">
+      <div class="alert-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="20" height="20">
+          <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+        </svg>
+      </div>
+      <div class="alert-body">
+        <p class="alert-title">Location detection service is currently experiencing high load.</p>
+        <p class="alert-text">Course details are shown, but exact local prices are temporarily uncalculated.</p>
+      </div>
+      <button 
+        type="button" 
+        class="alert-retry-btn" 
+        (click)="retryCountryOnly()"
+        aria-label="Retry detecting currency">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14" aria-hidden="true">
+          <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H4.5a.75.75 0 00-.75.75v3.732a.75.75 0 001.5 0v-2.001l.36.359a7 7 0 0011.702-3.14.75.75 0 00-1.5-.326zM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311H11.77a.75.75 0 000 1.5h3.732a.75.75 0 00.75-.75V3.439a.75.75 0 00-1.5 0v2.001l-.36-.359A7 7 0 002.69 8.22a.75.75 0 001.5.356z" clip-rule="evenodd" />
+        </svg>
+        Retry Location
+      </button>
+    </div>
+
+    <!-- 1. LOADING STATE: Shimmer Skeleton Cards -->
+    <app-loading-skeleton *ngIf="courseStatus === 'loading'" [count]="6"></app-loading-skeleton>
+
+    <!-- 2. COURSE ERROR STATE: Graceful Error Screen with Retry -->
+    <div 
+      *ngIf="courseStatus === 'error'" 
+      class="error-state-card" 
+      role="alert" 
+      aria-live="assertive">
+      <div class="error-icon-wrapper" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="36" height="36">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h3 class="error-heading">Unable to load courses</h3>
+      <p class="error-message">
+        {{ courseError || 'The course service returned a temporary error. This API intentionally tests failure resilience.' }}
+      </p>
+      <div class="error-actions">
+        <button 
+          type="button" 
+          class="primary-retry-btn" 
+          (click)="retryAll()"
+          aria-label="Retry loading courses from server">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true">
+            <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H4.5a.75.75 0 00-.75.75v3.732a.75.75 0 001.5 0v-2.001l.36.359a7 7 0 0011.702-3.14.75.75 0 00-1.5-.326zM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311H11.77a.75.75 0 000 1.5h3.732a.75.75 0 00.75-.75V3.439a.75.75 0 00-1.5 0v2.001l-.36-.359A7 7 0 002.69 8.22a.75.75 0 001.5.356z" clip-rule="evenodd" />
+          </svg>
+          Retry Loading Courses
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. ZERO RESULTS / EMPTY STATE -->
+    <div 
+      *ngIf="courseStatus === 'success' && filteredCourses.length === 0" 
+      class="empty-state-card"
+      role="status">
+      <div class="empty-icon-wrapper" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+      </div>
+      <h3 class="empty-heading">No courses match your criteria</h3>
+      <p class="empty-text">
+        <span *ngIf="searchTerm || selectedCategory !== 'all'">
+          Try clearing your search query or selecting a different category.
+        </span>
+        <span *ngIf="!searchTerm && selectedCategory === 'all'">
+          No courses available right now. Please check back later.
+        </span>
+      </p>
+      <button 
+        *ngIf="searchTerm || selectedCategory !== 'all'"
+        type="button" 
+        class="empty-reset-btn" 
+        (click)="searchTerm = ''; selectedCategory = 'all'">
+        Reset Filters
+      </button>
+    </div>
+
+    <!-- 4. WORKING COURSE GRID: Responsive 3-2-1 layout for variable courses (5-10) -->
+    <div 
+      *ngIf="courseStatus === 'success' && filteredCourses.length > 0" 
+      class="courses-grid"
+      aria-label="Course list">
+      <app-course-card
+        *ngFor="let item of filteredCourses; trackBy: trackByMangoId"
+        [course]="item"
+        [countryCode]="countryCode"
+        [countryError]="countryStatus === 'error'"
+        [countryLoading]="countryStatus === 'loading'"
+        (retryCountry)="retryCountryOnly()">
+      </app-course-card>
+    </div>
+
+  </div>
+</section>
