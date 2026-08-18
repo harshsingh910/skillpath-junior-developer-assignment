@@ -20,7 +20,9 @@ export interface CountryResponse {
 
 export type ApiStatus = 'idle' | 'loading' | 'success' | 'error';
 
-export interface ThemeConfig {
-  accentColor: string;
-  cardBorderRadius: number; // in pixels (e.g. 8, 12, 16, 24)
+export type SortOption = 'default' | 'price-asc' | 'price-desc' | 'name-asc';
+
+export interface CoursesProps {
+  accentColor?: string;
+  cardBorderRadius?: number;
 }
